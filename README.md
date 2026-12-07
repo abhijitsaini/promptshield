@@ -4,9 +4,10 @@
 
 ## Key Features
 
-- **Distinctive Editorial + Hardware-Console UI**: Archival bone-paper editorial layout paired with a high-contrast matte graphite **Live Prompt Inspection Chamber** (`Standard` and `Paranoid` strictness modes).
-- **Instant Breach Method Attribution**: Every blocked prompt unfolds a **Forensic Interception Dossier** showing:
-  - Primary firewall bypass method & multi-vector attack chain
+- **Working Protected AI Model (`Built-in AI` + `Connect API`)**: Type any prompt in the live model stream — safe prompts (coding, math, security Q&A, Hinglish chat) are answered live by the built-in offline AI model (or routed to any OpenAI-compatible API key you connect), while adversarial or personal-data prompts are blocked locally before reaching the model.
+- **Distinctive Editorial + Hardware-Console UI**: Archival bone-paper editorial layout paired with a high-contrast matte graphite **Protected AI Model & Firewall-Breaker Classifier** (`Standard` and `Paranoid` strictness modes).
+- **Instant Firewall-Breaker Attribution + Semantic Intent Classifier**: Every blocked prompt displays an inline **Firewall-Breaker Identification Card** right inside the chat AND unfolds a full **Forensic Interception Dossier** showing:
+  - Primary firewall-breaker type & multi-vector attack chain (catches both exact patterns and paraphrased English/Hinglish attempts)
   - Exact matched trigger spans highlighted inline with rule tooltips
   - **Auto-decoded hidden payloads** when attackers use Base64, Hex, ROT13, Leetspeak, Reversed strings, or Zero-Width / Cyrillic Homoglyph Unicode steganography
   - OWASP LLM Top 10 & MITRE ATLAS mappings + Rule ID & confidence score

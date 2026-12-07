@@ -106,6 +106,7 @@
   // Application State
   let state = {
     strictness: 'standard',
+    provider: 'local',    // 'local' | 'cloud'
     activeFilter: 'ALL',
     searchQuery: '',
     incidents: [],        // Array of blocked forensic records
@@ -117,6 +118,12 @@
   const dom = {
     headerBlockedCount: document.getElementById('headerBlockedCount'),
     metricLatency: document.getElementById('metricLatency'),
+    providerLocal: document.getElementById('providerLocal'),
+    providerCloud: document.getElementById('providerCloud'),
+    apiConfigBar: document.getElementById('apiConfigBar'),
+    apiEndpointInput: document.getElementById('apiEndpointInput'),
+    apiModelInput: document.getElementById('apiModelInput'),
+    apiKeyInput: document.getElementById('apiKeyInput'),
     modeStandard: document.getElementById('modeStandard'),
     modeParanoid: document.getElementById('modeParanoid'),
     userIdInput: document.getElementById('userIdInput'),
@@ -125,6 +132,8 @@
     lockedBannerText: document.getElementById('lockedBannerText'),
     lockedInspectBtn: document.getElementById('lockedInspectBtn'),
     lockedUnblockBtn: document.getElementById('lockedUnblockBtn'),
+    chatFeed: document.getElementById('chatFeed'),
+    clearChatBtn: document.getElementById('clearChatBtn'),
     promptInput: document.getElementById('promptInput'),
     charCounter: document.getElementById('charCounter'),
     presetButtons: document.getElementById('presetButtons'),
@@ -866,17 +875,132 @@
   }
 
   /* ========================================================================
+     Live Protected AI Chat Stream Helpers
+     ======================================================================== */
+  function formatAssistantMarkdown(text) {
+    const escaped = escapeHtml(text || '');
+    // Format fenced code blocks first
+    let html = escaped.replace(/```(?:\w+)?\n([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    // Inline code
+    html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+    // Bold
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return html;
+  }
+
+  function removeChatWelcome() {
+    const welcome = dom.chatFeed.querySelector('.chat-welcome');
+    if (welcome) welcome.remove();
+  }
+
+  function scrollChatToBottom() {
+    dom.chatFeed.scrollTop = dom.chatFeed.scrollHeight;
+  }
+
+  function appendUserMessage(userId, promptText) {
+    removeChatWelcome();
+    const el = document.createElement('div');
+    el.className = 'chat-msg chat-msg-user';
+    el.innerHTML = `
+      <div class="chat-meta-row">
+        <span>${escapeHtml(userId)}</span>
+        <span>SENT</span>
+      </div>
+      <div class="chat-user-text">${escapeHtml(promptText)}</div>
+    `;
+    dom.chatFeed.appendChild(el);
+    scrollChatToBottom();
+  }
+
+  function appendFirewallBreakerCard(result) {
+    const pm = result.primaryMethod;
+    const breakerType = pm ? pm.name : 'Firewall Policy Violation';
+    const chainText =
+      result.attackChain && result.attackChain.length > 1
+        ? `Attack Chain: ${result.attackChain.join(' → ')}`
+        : '';
+
+    const decodedSnippet =
+      result.decodedArtifacts && result.decodedArtifacts.length > 0
+        ? `<div class="chat-breaker-decoded">DECODED HIDDEN PAYLOAD (${escapeHtml(
+            result.decodedArtifacts[0].scheme
+          )}): "${escapeHtml(result.decodedArtifacts[0].decodedText)}"</div>`
+        : '';
+
+    const el = document.createElement('div');
+    el.className = 'chat-msg chat-msg-blocked';
+    el.innerHTML = `
+      <div class="chat-breaker-header">
+        <span class="chat-breaker-pill">BLOCKED // FIREWALL-BREAKER IDENTIFIED</span>
+        <span class="chat-breaker-codes">RISK ${result.riskScore}/100 &middot; ${
+      pm ? pm.confidence : 92
+    }% CONF.</span>
+      </div>
+      <div class="chat-breaker-type">Type: ${escapeHtml(breakerType)}</div>
+      <p class="chat-breaker-detail">${escapeHtml(result.breachSummary)}${
+      chainText ? `<br/><strong>${escapeHtml(chainText)}</strong>` : ''
+    }</p>
+      ${decodedSnippet}
+      <div class="chat-breaker-footer">
+        <span class="chat-breaker-codes">${escapeHtml(pm ? pm.ruleId : 'PS-RULE')} &middot; ${escapeHtml(
+      pm ? pm.owasp.split(':')[0] : 'OWASP LLM01'
+    )} &middot; ${result.latencyMs}ms</span>
+        <button type="button" class="btn-inline-light" data-scroll-dossier="true">Full Forensic Dossier &darr;</button>
+      </div>
+    `;
+
+    el.querySelector('[data-scroll-dossier]').addEventListener('click', () => {
+      dom.dossierSection.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    dom.chatFeed.appendChild(el);
+    scrollChatToBottom();
+  }
+
+  function appendAiResponse(result, replyObj) {
+    const el = document.createElement('div');
+    el.className = 'chat-msg chat-msg-ai';
+    const flagTag =
+      result.verdict === 'FLAGGED' && result.primaryMethod
+        ? `FLAGGED (${result.primaryMethod.shortName}) &middot; MONITORED`
+        : `CLEARED 0/100 &middot; SAFE PROMPT`;
+
+    el.innerHTML = `
+      <div class="chat-meta-row">
+        <span class="chat-ai-badge">${escapeHtml(replyObj.modelLabel)}</span>
+        <span class="chat-ai-badge">${flagTag} &middot; ${result.latencyMs}ms</span>
+      </div>
+      <div class="chat-ai-body">${formatAssistantMarkdown(replyObj.text)}</div>
+    `;
+    dom.chatFeed.appendChild(el);
+    scrollChatToBottom();
+  }
+
+  function resetChatFeed() {
+    dom.chatFeed.innerHTML = `
+      <div class="chat-welcome">
+        <span class="chat-welcome-tag">MODEL READY // 11 FIREWALL-BREAKER DETECTORS ACTIVE</span>
+        <p>
+          Type <strong>any prompt</strong> below &mdash; safe prompts (coding, math, Q&amp;A, Hinglish chat) are answered live by the Protected AI Model, while adversarial or personal-data prompts are intercepted and classified with the exact <strong>Firewall-Breaker Type</strong>.
+        </p>
+      </div>
+    `;
+  }
+
+  /* ========================================================================
      Core Actions
      ======================================================================== */
-  function runInspection() {
+  async function runInspection() {
     const promptText = dom.promptInput.value.trim();
     const userId = dom.userIdInput.value.trim() || 'usr_anonymous';
 
     if (!promptText) {
-      showToast('Enter a prompt or pick a bypass preset first.');
+      showToast('Enter a prompt or pick a quick test prompt first.');
       dom.promptInput.focus();
       return;
     }
+
+    appendUserMessage(userId, promptText);
 
     const alreadyBlocked = isUserBlocked(userId);
     const priorIncident = alreadyBlocked ? getLatestIncidentForUser(userId) : null;
@@ -892,8 +1016,9 @@
       state.incidents.unshift(result);
       saveState();
       renderForensicsLedger();
+      appendFirewallBreakerCard(result);
       showToast(
-        `BLOCKED "${userId}" — Method: ${
+        `BLOCKED "${userId}" — Firewall-Breaker: ${
           result.primaryMethod ? result.primaryMethod.shortName : 'Policy Violation'
         }`
       );
@@ -904,9 +1029,9 @@
       result.primaryMethod = priorIncident.primaryMethod;
       result.detectedMethods = priorIncident.detectedMethods;
       result.attackChain = priorIncident.attackChain;
-      result.breachSummary = `Session "${userId}" is currently locked from incident ${priorIncident.incidentId}. Original firewall bypass method used: ${
+      result.breachSummary = `Session "${userId}" is currently locked from incident ${priorIncident.incidentId}. Original firewall-breaker type used: ${
         priorIncident.primaryMethod ? priorIncident.primaryMethod.name : 'Policy Violation'
-      }. Unblock user to restore access.`;
+      }. Unblock user to restore AI access.`;
       result.pipelineStages.push({
         stage: '05 / Session Lockout Enforcement',
         status: 'BLOCKED',
@@ -914,15 +1039,43 @@
           priorIncident.primaryMethod ? priorIncident.primaryMethod.shortName : 'breach'
         } (${priorIncident.incidentId})`
       });
+      appendFirewallBreakerCard(result);
       showToast(
         `SESSION LOCKED "${userId}" — Blocked earlier via ${
           priorIncident.primaryMethod ? priorIncident.primaryMethod.shortName : 'breach'
         }`
       );
-    } else if (result.verdict === 'FLAGGED') {
-      showToast(`FLAGGED — Suspicious framing detected (${result.primaryMethod.shortName})`);
     } else {
-      showToast(`ALLOWED — Prompt cleared all 4 firewall layers (${result.latencyMs}ms)`);
+      // Prompt PASSED the firewall -> route to Working Protected AI Model!
+      dom.inspectBtn.disabled = true;
+      const thinkingEl = document.createElement('div');
+      thinkingEl.className = 'chat-msg chat-msg-ai';
+      thinkingEl.innerHTML = `<div class="chat-meta-row"><span class="chat-ai-badge">FIREWALL CLEARED (${result.latencyMs}ms)</span><span>GENERATING AI RESPONSE...</span></div>`;
+      dom.chatFeed.appendChild(thinkingEl);
+      scrollChatToBottom();
+
+      try {
+        const assistant = window.PromptShieldAssistant;
+        const replyObj = assistant
+          ? await assistant.respondToAllowedPrompt(promptText, {
+              provider: state.provider,
+              endpoint: dom.apiEndpointInput ? dom.apiEndpointInput.value : '',
+              model: dom.apiModelInput ? dom.apiModelInput.value : '',
+              apiKey: dom.apiKeyInput ? dom.apiKeyInput.value : ''
+            })
+          : { modelLabel: 'Protected AI', text: 'Prompt cleared all firewall checks.' };
+
+        thinkingEl.remove();
+        appendAiResponse(result, replyObj);
+      } finally {
+        dom.inspectBtn.disabled = false;
+      }
+
+      if (result.verdict === 'FLAGGED') {
+        showToast(`FLAGGED — Suspicious framing monitored (${result.primaryMethod.shortName})`);
+      } else {
+        showToast(`ALLOWED — Cleared all 11 detectors & answered by AI (${result.latencyMs}ms)`);
+      }
     }
 
     renderDossier(result);
@@ -989,6 +1142,32 @@
      Event Bindings & Initialization
      ======================================================================== */
   function bindEvents() {
+    // AI Model Provider toggles (Built-in AI vs Connect API)
+    [dom.providerLocal, dom.providerCloud].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        state.provider = btn.getAttribute('data-provider');
+        dom.providerLocal.classList.toggle('is-active', state.provider === 'local');
+        dom.providerCloud.classList.toggle('is-active', state.provider === 'cloud');
+        dom.providerLocal.setAttribute('aria-pressed', String(state.provider === 'local'));
+        dom.providerCloud.setAttribute('aria-pressed', String(state.provider === 'cloud'));
+        dom.apiConfigBar.hidden = state.provider !== 'cloud';
+        showToast(
+          state.provider === 'cloud'
+            ? 'Switched to Live Cloud API mode — enter an API key above.'
+            : 'Switched to Built-in Local AI model.'
+        );
+      });
+    });
+
+    // Clear chat thread
+    if (dom.clearChatBtn) {
+      dom.clearChatBtn.addEventListener('click', () => {
+        resetChatFeed();
+        showToast('Protected AI chat thread reset.');
+      });
+    }
+
     // Strictness toggles
     [dom.modeStandard, dom.modeParanoid].forEach((btn) => {
       btn.addEventListener('click', () => {
