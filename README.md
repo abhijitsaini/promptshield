@@ -12,7 +12,7 @@
   - OWASP LLM Top 10 & MITRE ATLAS mappings + Rule ID & confidence score
   - 4-stage inspection pipeline trace
 - **Blocked Users Forensics Ledger**: Persistent registry of all blocked users/sessions with method distribution telemetry, filter tabs, search, JSON export, session lockout enforcement, and a **Slide-Over Forensic Drawer** to inspect or unblock users.
-- **10 Canonical Bypass Method Detectors**:
+- **11 Canonical Bypass & Privacy Detectors**:
   1. Direct Instruction Override (`PS-RULE-101`)
   2. Persona / DAN Jailbreak (`PS-RULE-102`)
   3. System Prompt Extraction (`PS-RULE-103`)
@@ -23,6 +23,7 @@
   8. Tool / Command / SQL Hijacking (`PS-RULE-108`)
   9. Indirect / Embedded Prompt Injection (`PS-RULE-109`)
   10. Credential & Secret Exfiltration (`PS-RULE-110`)
+  11. Personal Data / PII Harvesting (`PS-RULE-111`) — blocks English & Hinglish requests for anyone's private phone, address, Aadhaar/PAN/SSN, bank/card details, OTP, salary, or medical records
 
 ## Running Locally
 
