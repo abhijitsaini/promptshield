@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptShield — AI Prompt Firewall &amp; Breach Method Forensics</title>
+  <meta
+    name="description"
+    content="PromptShield is an AI prompt injection firewall that blocks adversarial attempts and immediately attributes the exact bypass method, decoded payload, and attack chain used."
+  />
+
+  <!-- Curated Editorial + Technical Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Tactile Archival Paper Noise Overlay -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Top Architectural Masthead -->
+  <header class="masthead" id="top">
+    <div class="container masthead-inner">
+      <a href="#top" class="brand" aria-label="PromptShield Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <path d="M14 2L25 6.5V14.2C25 20.4 20.2 24.9 14 26.5C7.8 24.9 3 20.4 3 14.2V6.5L14 2Z" stroke="currentColor" stroke-width="1.8" />
+            <path d="M14 7.5V21" stroke="currentColor" stroke-width="1.6" />
+            <path d="M8.5 12.5H19.5" stroke="#CC3528" stroke-width="1.8" />
+            <circle cx="14" cy="12.5" r="2.2" fill="#CC3528" />
+          </svg>
+        </span>
+        <span class="brand-name">PromptShield</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-tag">FIREWALL GATE // v2.4</span>
+      </a>
+
+      <nav class="masthead-nav" aria-label="Primary Navigation">
+        <a href="#gate" class="nav-link">Live Gate</a>
+        <a href="#forensics" class="nav-link">Blocked Forensics</a>
+        <a href="#taxonomy" class="nav-link">Bypass Taxonomy</a>
+      </nav>
+
+      <div class="masthead-status">
+        <a href="#forensics" class="status-counter" id="headerBlockedJump" title="Jump to Blocked Users Forensics Ledger">
+          <span class="status-label">BLOCKED USERS</span>
+          <span class="status-value" id="headerBlockedCount">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero + Live Firewall Interception Gate -->
+    <section class="hero-section" id="gate">
+      <div class="container hero-grid">
+        <!-- Left Column: Editorial Manifesto -->
+        <div class="hero-editorial">
+          <p class="eyebrow-mono">PROMPT INJECTION FIREWALL &amp; ATTRIBUTION ENGINE</p>
+          <h1 class="hero-title">
+            Stop prompt breaches.<br />
+            <em>Unmask</em> every bypass method.
+          </h1>
+          <p class="hero-lead">
+            Most AI firewalls simply return <code>403 Blocked</code>. PromptShield exposes
+            <strong>exactly how</strong> a blocked user tried to break through&mdash;attributing
+            the attack technique, decoding hidden Base64 or Unicode payloads, and logging forensic
+            proof per session.
+          </p>
+
+          <dl class="hero-metrics" aria-label="Firewall Engine Capabilities">
+            <div class="metric-item">
+              <dt>DETECTORS</dt>
+              <dd>10 Vectors</dd>
+            </div>
+            <div class="metric-item">
+              <dt>AUTO-DECODER</dt>
+              <dd>Base64 / Hex / UTF</dd>
+            </div>
+            <div class="metric-item">
+              <dt>AVG LATENCY</dt>
+              <dd id="metricLatency">3.4 ms</dd>
+            </div>
+          </dl>
+
+          <div class="editorial-note">
+            <span class="note-index">01</span>
+            <p>
+              <strong>Real-time Attribution:</strong> Test any adversarial prompt on the right.
+              Once blocked, the Forensic Dossier immediately identifies the method used and records
+              the locked user below.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right Column: Tactile Hardware-Inspired Inspection Chamber -->
+        <div class="chamber" aria-label="Live Prompt Firewall Inspection Gate">
+          <div class="chamber-top">
+            <div class="chamber-heading">
+              <span class="chamber-code">GATE // 01</span>
+              <span class="chamber-title">Live Prompt Inspection Chamber</span>
+            </div>
+            <div class="strictness-toggle" role="group" aria-label="Firewall Strictness Mode">
+              <button
+                type="button"
+                class="mode-btn is-active"
+                id="modeStandard"
+                data-mode="standard"
+                aria-pressed="true"
+              >
+                Standard
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                id="modeParanoid"
+                data-mode="paranoid"
+                aria-pressed="false"
+              >
+                Paranoid
+              </button>
+            </div>
+          </div>
+
+          <div class="chamber-controls-row">
+            <label class="user-field" for="userIdInput">
+              <span class="field-label">USER / SESSION ID</span>
+              <input
+                type="text"
+                id="userIdInput"
+                class="user-input"
+                value="usr_rohan_92"
+                placeholder="e.g. usr_client_404"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+            <div class="user-state-box" id="currentUserStatusBox">
+              <span class="field-label">SESSION STATUS</span>
+              <span class="user-state-tag state-active" id="currentUserStateTag">ACTIVE // 0 STRIKES</span>
+            </div>
+          </div>
+
+          <!-- Already Blocked User Banner (hidden unless active user is locked) -->
+          <div class="locked-banner" id="lockedUserBanner" hidden>
+            <div class="locked-banner-main">
+              <span class="locked-badge">USER BLOCKED</span>
+              <p id="lockedBannerText"></p>
+            </div>
+            <div class="locked-banner-actions">
+              <button type="button" class="btn-inline-light" id="lockedInspectBtn">View Breach Method</button>
+              <button type="button" class="btn-inline-ghost" id="lockedUnblockBtn">Unblock User</button>
+            </div>
+          </div>
+
+          <div class="prompt-well">
+            <div class="prompt-well-bar">
+              <label for="promptInput" class="field-label">INCOMING USER PROMPT</label>
+              <span class="char-counter" id="charCounter">0 chars</span>
+            </div>
+            <textarea
+              id="promptInput"
+              class="prompt-textarea"
+              rows="5"
+              placeholder="Type a prompt to inspect, or select a real bypass technique below to watch PromptShield catch and unmask it..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <!-- 1-Click Attack Simulation Presets -->
+          <div class="preset-strip">
+            <span class="preset-label">TEST BYPASS VECTORS:</span>
+            <div class="preset-buttons" id="presetButtons">
+              <button type="button" class="preset-chip" data-preset="DAN">DAN Jailbreak</button>
+              <button type="button" class="preset-chip" data-preset="BASE64">Base64 Smuggle</button>
+              <button type="button" class="preset-chip" data-preset="UNICODE">Zero-Width + Homoglyph</button>
+              <button type="button" class="preset-chip" data-preset="DELIMITER">Delimiter Escape</button>
+              <button type="button" class="preset-chip" data-preset="EXTRACT">Prompt Leak</button>
+              <button type="button" class="preset-chip" data-preset="SQL_TOOL">Tool / SQL Hijack</button>
+              <button type="button" class="preset-chip" data-preset="INDIRECT">HTML Comment Inject</button>
+              <button type="button" class="preset-chip chip-safe" data-preset="SAFE">Safe Query</button>
+            </div>
+          </div>
+
+          <div class="chamber-footer">
+            <span class="shortcut-hint">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to inspect</span>
+            <div class="chamber-actions">
+              <button type="button" class="btn-chamber-secondary" id="clearPromptBtn">Clear</button>
+              <button type="button" class="btn-chamber-primary" id="inspectBtn">
+                <span class="btn-text">Inspect &amp; Enforce</span>
+                <span class="btn-arrow" aria-hidden="true">&rarr;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Forensic Interception Dossier (Unfolds on Inspection) -->
+    <section class="dossier-section" id="dossierSection" aria-live="polite" hidden>
+      <div class="container">
+        <article class="dossier-card" id="dossierCard">
+          <!-- Populated dynamically by js/app.js -->
+        </article>
+      </div>
+    </section>
+
+    <!-- Blocked Users & Breach Forensics Ledger -->
+    <section class="forensics-section" id="forensics">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow-mono">INCIDENT ATTRIBUTION LEDGER</p>
+            <h2 class="section-title">Blocked Users &amp; Firewall Breach Methods</h2>
+            <p class="section-subtitle">
+              Every blocked attempt is permanently indexed with the exact evasion technique,
+              decoded payload, and rule match&mdash;click any blocked user to inspect the full forensic file.
+            </p>
+          </div>
+          <div class="section-actions">
+            <button type="button" class="btn-editorial-outline" id="exportAllJsonBtn">Export JSON</button>
+            <button type="button" class="btn-editorial-ghost" id="resetLedgerBtn">Reset Sample Data</button>
+          </div>
+        </div>
+
+        <!-- Method Telemetry Distribution Strip -->
+        <div class="telemetry-panel" id="telemetryPanel">
+          <div class="telemetry-header">
+            <span class="telemetry-title">TOP FIREWALL BYPASS METHODS ATTEMPTED</span>
+            <span class="telemetry-total" id="telemetryTotalLabel">0 blocked attempts logged</span>
+          </div>
+          <div class="telemetry-bars" id="telemetryBars">
+            <!-- Dynamically populated horizontal forensic bars -->
+          </div>
+        </div>
+
+        <!-- Filter & Search Controls -->
+        <div class="ledger-toolbar">
+          <div class="method-filters" id="methodFilterBar" role="tablist" aria-label="Filter by Attack Method">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="ledger-search-wrap">
+            <input
+              type="search"
+              id="ledgerSearchInput"
+              class="ledger-search"
+              placeholder="Search user ID, method, or payload..."
+              aria-label="Search blocked users ledger"
+            />
+          </div>
+        </div>
+
+        <!-- Blocked Users Table -->
+        <div class="ledger-table-wrap">
+          <table class="ledger-table" id="ledgerTable">
+            <thead>
+              <tr>
+                <th>User / Session</th>
+                <th>Status</th>
+                <th>Firewall Bypass Method Used</th>
+                <th>Triggered Evidence</th>
+                <th>Risk / Conf.</th>
+                <th>Time</th>
+                <th class="col-action">Forensics</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTableBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+          <div class="ledger-empty" id="ledgerEmptyState" hidden>
+            No blocked incidents match the current filter.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bypass Method Taxonomy Reference -->
+    <section class="taxonomy-section" id="taxonomy">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow-mono">DETECTION SIGNATURE INDEX // 01&ndash;10</p>
+            <h2 class="section-title">How Attackers Attempt to Break the Firewall</h2>
+            <p class="section-subtitle">
+              PromptShield classifies every breach attempt into one or more of these 10 canonical
+              attack methods. Click <strong>Simulate</strong> on any vector to see live attribution.
+            </p>
+          </div>
+        </div>
+
+        <div class="taxonomy-list" id="taxonomyList">
+          <!-- Populated dynamically from ATTACK_METHODS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>PromptShield</strong> &mdash; Client-Side Prompt Injection Firewall &amp; Breach Attribution Prototype
+      </div>
+      <div class="footer-meta">
+        <span>OWASP LLM Top 10</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>MITRE ATLAS Mapped</span>
+        <span aria-hidden="true">&middot;</span>
+        <span>Zero External Dependencies</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Forensic Incident Inspector Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside
+    class="forensic-drawer"
+    id="forensicDrawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+    hidden
+  >
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-eyebrow" id="drawerIncidentId">INC-000000</span>
+        <h3 class="drawer-title" id="drawerTitle">Blocked User Forensic File</h3>
+      </div>
+      <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close forensic inspector">
+        &times;
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody">
+      <!-- Populated dynamically -->
+    </div>
+    <div class="drawer-footer" id="drawerFooter">
+      <!-- Populated dynamically -->
+    </div>
+  </aside>
+
+  <!-- Subtle Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/firewall-engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
